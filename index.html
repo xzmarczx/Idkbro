@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html>
+  <meta charset='UTF-8'/><meta content='width=device-width, initial-scale=1, user-scalable=1, minimum-scale=1, maximum-scale=5' name='viewport'/><meta content='IE=edge' http-equiv='X-UA-Compatible'/>
+  <head>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111827;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #020617 100%);
+    }
+
+    .cu-shell {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cu-header,
+    .cu-card,
+    .cu-warning-modal {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .cu-header {
+      padding: 16px;
+    }
+
+    .cu-brand-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .cu-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      font-size: 18px;
+    }
+
+    .cu-mark::before {
+      content: "✦";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .cu-subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .cu-method {
+      margin-top: 12px;
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .cu-lang {
+      display: flex;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.is-active,
+    .lang-btn:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .cu-card {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .cu-field-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    input[type="file"]::file-selector-button {
+      border: none;
+      background: var(--accent);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-right: 10px;
+      font-weight: 600;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .patch-btn {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: white;
+    }
+
+    .patch-btn:hover {
+      background: linear-gradient(135deg, var(--accent-hover), #4f46e5);
+    }
+
+    .patch-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: var(--surface-light);
+      color: var(--text);
+    }
+
+    #status {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 11px;
+      border: 1px solid var(--border);
+    }
+
+    #status[data-state="processing"] {
+      color: var(--accent);
+    }
+
+    #status[data-state="success"] {
+      color: var(--success);
+    }
+
+    #status[data-state="error"] {
+      color: var(--danger);
+    }
+
+    .cu-warning-overlay {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,0.6);
+      padding: 16px;
+    }
+
+    .cu-warning-overlay[hidden] {
+      display: none;
+    }
+
+    .cu-warning-modal {
+      width: 100%;
+      padding: 20px;
+    }
+
+    .cu-warning-kicker {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .cu-warning-title {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .cu-warning-body {
+      margin: 12px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .cu-warning-close {
+      background: var(--danger);
+      color: white;
+    }
+
+  
+    .cu-lang,
+    .cu-method,
+    #openTabBtn {
+      display: none !important;
+    }
+
+    .cu-shell {
+      gap: 8px !important;
+    }
+
+    .cu-header,
+    .cu-card {
+      padding: 14px !important;
+      border-radius: 16px !important;
+    }
+
+    .cu-brand-row {
+      grid-template-columns: 42px 1fr !important;
+    }
+
+    .cu-card {
+      gap: 10px !important;
+    }
+
+  </style>
+</head>
+<body>
+  <main class="cu-shell">
+    <header class="cu-header">
+      <div class="cu-brand-row">
+        <div class="cu-mark" aria-hidden="true"></div>
+        <div>
+          <h1 data-i18n="title">tyce60fps Uploader</h1>
+          <p class="cu-subtitle" data-i18n="subtitle">tyce60fps</p>
+        </div>
+        <div class="cu-lang" aria-label="Language">
+          <button class="lang-btn is-active" type="button" data-lang="en">EN</button>
+          <button class="lang-btn" type="button" data-lang="pt">PT</button>
+        </div>
+      </div>
+      <div class="cu-method" data-i18n="method">Lenoz7 &amp; NXT_tyce537 method</div>
+    </header>
+
+    <section class="cu-card" aria-label="tyce60fps upload">
+      <label class="cu-field-label" for="fileInput" data-i18n="selectVideo">Select video</label>
+      <input type="file" id="fileInput" accept="video/*">
+      <button class="secondary" id="openTabBtn" type="button" data-i18n="openTab">Open in new tab</button>
+      <button class="patch-btn" id="patchBtn" disabled type="button" data-i18n="patchDownload">download</button>
+      <div id="status" data-state="idle" data-i18n="ready">Ready</div>
+    </section>
+  </main>
+
+  <div class="cu-warning-overlay" id="sizeWarning" role="dialog" aria-modal="true" aria-labelledby="sizeWarningTitle" hidden>
+    <div class="cu-warning-modal">
+      <span class="cu-warning-kicker" data-i18n="sizeWarningKicker">File size warning</span>
+      <h2 class="cu-warning-title" id="sizeWarningTitle" data-i18n="sizeWarningTitle">Video over 90 MB</h2>
+      <p class="cu-warning-body" data-i18n="sizeWarningBody">
+        Your video is bigger than 90 MB. It may flop because of that. It is HIGHLY recommended to compress it more.
+      </p>
+      <button class="cu-warning-close" id="sizeWarningClose" type="button" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const tyce_MATRIX_B_VALUE = 1; // tyce patch: mvhd display matrix b -> 0x00000001
+
+const fileInput = document.getElementById('fileInput');
+const patchBtn = document.getElementById('patchBtn');
+const openTabBtn = document.getElementById('openTabBtn');
+const statusEl = document.getElementById('status');
+const sizeWarningEl = document.getElementById('sizeWarning');
+const sizeWarningCloseBtn = document.getElementById('sizeWarningClose');
+const langBtns = Array.from(document.querySelectorAll('[data-lang]'));
+const i18nEls = Array.from(document.querySelectorAll('[data-i18n]'));
+
+const LANG_KEY = 'tyce60fpsUploaderLang';
+const SIZE_WARNING_BYTES = 90 * 1024 * 1024;
+const COPY = {
+  en: {
+    title: 'tyce60fps Uploader',
+    subtitle: 'tyce60fps',
+    method: 'Lenoz7 & NXT_tyce537 method',
+    selectVideo: 'Select video',
+    openTab: 'Open in new tab',
+    patchDownload: 'Download',
+    ready: 'Ready',
+    processing: 'Processing',
+    done: 'Done',
+    error: 'Error',
+    selected: 'Ready: {name}',
+    scanning: 'Processing: locating moov/mvhd',
+    patched: 'Processing: matrix_b {previousValue} -> {newValue}. Downloading',
+    downloaded: 'Done: file downloaded',
+    failed: 'Error: {message}',
+    sizeWarningKicker: 'File size warning',
+    sizeWarningTitle: 'Video over 90 MB',
+    sizeWarningBody: 'Your video is bigger than 90 MB. It may flop because of that. It is HIGHLY recommended to compress it more.',
+    close: 'Close',
+  },
+  
+};
+
+let selectedFile = null;
+let currentLang = 'en';
+let currentStatus = { key: 'ready', state: 'idle', values: {} };
+
+function formatCopy(template, values = {}) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+}
+
+function t(key, values = {}) {
+  return formatCopy((COPY[currentLang] && COPY[currentLang][key]) || COPY.en[key] || key, values);
+}
+
+function persistLanguage(lang) {
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch (err) {}
+}
+
+function getSavedLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === 'pt' || saved === 'en' ? saved : 'en';
+  } catch (err) {
+    return 'en';
+  }
+}
+
+function setStatus(key, state = 'idle', values = {}) {
+  currentStatus = { key, state, values };
+  statusEl.textContent = t(key, values);
+  statusEl.dataset.state = state;
+}
+
+function setLanguage(lang) {
+  currentLang = lang === 'pt' ? 'pt' : 'en';
+  document.documentElement.lang = currentLang;
+
+  i18nEls.forEach((el) => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+
+  fileInput.setAttribute('aria-label', t('selectVideo'));
+
+  langBtns.forEach((btn) => {
+    const isActive = btn.dataset.lang === currentLang;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  setStatus(currentStatus.key, currentStatus.state, currentStatus.values);
+  persistLanguage(currentLang);
+}
+
+function showSizeWarning() {
+  sizeWarningEl.hidden = false;
+}
+
+function hideSizeWarning() {
+  sizeWarningEl.hidden = true;
+}
+
+function getBoxType(data, offset) {
+  return String.fromCharCode(
+    data[offset],
+    data[offset + 1],
+    data[offset + 2],
+    data[offset + 3]
+  );
+}
+
+function readBox(view, data, offset, end) {
+  if (offset + 8 > end) {
+    throw new Error('MP4 invalido: caixa incompleta.');
+  }
+
+  const smallSize = view.getUint32(offset, false);
+  const type = getBoxType(data, offset + 4);
+  let size = smallSize;
+  let headerSize = 8;
+
+  if (smallSize === 1) {
+    if (offset + 16 > end) {
+      throw new Error(`MP4 invalido: caixa ${type} incompleta.`);
+    }
+
+    const high = view.getUint32(offset + 8, false);
+    const low = view.getUint32(offset + 12, false);
+    size = high * 4294967296 + low;
+    headerSize = 16;
+  } else if (smallSize === 0) {
+    size = end - offset;
+  }
+
+  if (size < headerSize || offset + size > end) {
+    throw new Error(`MP4 invalido: tamanho incorreto na caixa ${type}.`);
+  }
+
+  return {
+    type,
+    offset,
+    size,
+    headerSize,
+    contentStart: offset + headerSize,
+    end: offset + size,
+  };
+}
+
+function findBox(view, data, start, end, wantedType) {
+  let offset = start;
+
+  while (offset + 8 <= end) {
+    const box = readBox(view, data, offset, end);
+    if (box.type === wantedType) return box;
+    offset = box.end;
+  }
+
+  return null;
+}
+
+function patchtyceMethod(arrayBuffer) {
+  const data = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+
+  const moov = findBox(view, data, 0, data.length, 'moov');
+  if (!moov) {
+    throw new Error('Caixa "moov" nao encontrada. O arquivo precisa ser MP4 valido.');
+  }
+
+  const mvhd = findBox(view, data, moov.contentStart, moov.end, 'mvhd');
+  if (!mvhd) {
+    throw new Error('Caixa "mvhd" nao encontrada dentro de "moov".');
+  }
+
+  const version = data[mvhd.contentStart];
+  let matrixOffset;
+
+  if (version === 0) {
+    matrixOffset = mvhd.offset + 44;
+  } else if (version === 1) {
+    matrixOffset = mvhd.offset + 56;
+  } else {
+    throw new Error(`Versao mvhd nao suportada: ${version}.`);
+  }
+
+  const matrixBOffset = matrixOffset + 4;
+  if (matrixBOffset + 4 > mvhd.end) {
+    throw new Error('Caixa "mvhd" curta demais para alterar a display matrix.');
+  }
+
+  const previousValue = view.getInt32(matrixBOffset, false);
+  view.setInt32(matrixBOffset, tyce_MATRIX_B_VALUE, false);
+
+  return {
+    offset: matrixBOffset,
+    previousValue,
+    newValue: tyce_MATRIX_B_VALUE,
+  };
+}
+
+fileInput.addEventListener('change', (e) => {
+  selectedFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+  if (selectedFile) {
+    patchBtn.disabled = false;
+    document.body.classList.add('has-file');
+    setStatus('selected', 'idle', { name: selectedFile.name });
+    if (selectedFile.size > SIZE_WARNING_BYTES) {
+      showSizeWarning();
+    } else {
+      hideSizeWarning();
+    }
+  } else {
+    patchBtn.disabled = true;
+    document.body.classList.remove('has-file');
+    hideSizeWarning();
+    setStatus('ready', 'idle');
+  }
+});
+
+openTabBtn.addEventListener('click', () => {
+  const url = chrome.runtime.getURL('popup.html');
+  chrome.tabs.create({ url });
+});
+
+patchBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+
+  setStatus('scanning', 'processing');
+
+  try {
+    const arrayBuffer = await selectedFile.arrayBuffer();
+    const patch = patchtyceMethod(arrayBuffer);
+
+    setStatus('patched', 'processing', {
+      previousValue: patch.previousValue,
+      newValue: patch.newValue,
+    });
+
+    const blob = new Blob([arrayBuffer], { type: selectedFile.type || 'video/mp4' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+
+    const originalName = selectedFile.name.replace(/\.[^/.]+$/, '');
+    a.download = `${originalName}_tyce60fps.mp4`;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    setStatus('downloaded', 'success');
+  } catch (err) {
+    setStatus('failed', 'error', {
+      message: err && err.message ? err.message : 'unknown error',
+    });
+  }
+});
+
+langBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setLanguage(btn.dataset.lang);
+  });
+});
+
+sizeWarningCloseBtn.addEventListener('click', hideSizeWarning);
+
+setLanguage(getSavedLanguage());
+
+  </script>
+</body>
+</html>
